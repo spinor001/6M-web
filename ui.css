@@ -97,3 +97,10 @@
 #wearLocks summary{color:var(--mint);cursor:pointer;font-size:12px}
 #qr{width:min(94vw,500px)}#qrImage{width:100%;max-height:70dvh;object-fit:contain;user-select:auto}#apk{font-size:12px;color:#62dfc8;text-decoration:none;white-space:nowrap}#showcase{display:flex;gap:4px;margin:10px 0}#showcase button{flex:1;padding:5px}#tryDress[aria-pressed=true]{background:#27554d;color:#94f1de}.persona{font-size:12px;color:#acb7c4}
 @media(max-width:740px){.persona,header .sep,header>img{display:none}header{gap:4px;padding:0 5px}header button{padding:0 4px;font-size:12px}header b{display:block;font-size:15px}#apk{font-size:11px}}
+#studio{width:min(94vw,680px);max-height:94dvh;padding:16px;overflow:auto}
+#studio::backdrop{background:#070d14cf}
+#studio .shootBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0}
+#studio label{display:flex;align-items:center;gap:6px}
+#studio #monitor,#studio #clip{display:block;width:100%;height:clamp(140px,52dvh,540px);object-fit:contain;background:#111820;border-radius:10px}
+#studio button.live{background:#db5555;color:white}#studio #shootNote{font-size:14px;line-height:1.5}
+@media(max-width:400px){header #shot{display:none}#studio{padding:10px}#studio button{font-size:13px;padding:6px}}

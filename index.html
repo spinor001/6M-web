@@ -3,7 +3,7 @@
 <header><img src="icon.svg" width="32"><b>6M</b><i class="sep"></i>
 <span class="persona">林夏 · 虚构人物</span><select hidden id="person"><option value="lin">林夏</option></select><select hidden id="source"><option value="photo">照片重建</option></select>
 <button id="support">打赏</button><button id="wechat">微信</button><a id="apk" download href="6M.apk">APK ↓</a>
-<div class="push"></div><button id="help" title="操作说明"><i data-i="CircleHelp"></i></button><button id="shot" title="保存透明背景 PNG"><i data-i="Camera"></i><span>截图</span></button><button id="export" class="accent"><i data-i="Download"></i>导出<i data-i="ChevronDown"></i></button>
+<div class="push"></div><button id="help" title="操作说明"><i data-i="CircleHelp"></i></button><button id="shoot">拍摄</button><button id="shot" title="保存透明背景 PNG"><i data-i="Camera"></i><span>截图</span></button><button id="export" class="accent"><i data-i="Download"></i>导出<i data-i="ChevronDown"></i></button>
 <div id="menu" hidden><button id="obj">当前帧 · OBJ（毫米）</button><button id="glb">当前帧 · GLB</button><button id="skinExport">骨骼绑定 · GLB</button><button id="anim">表情动画 · GLB</button></div></header>
 <main>
 <section id="stage">
@@ -158,5 +158,12 @@
 </footer></main>
 <dialog><h2>查看与编辑</h2><p>左键拖动旋转，右键拖动平移，滚轮或双指缩放。双击模型或按 R 复位。</p><p>空格播放或暂停，← → 逐帧查看，F 切换全屏。拖动底部时间轴可定位表情。</p><p>林夏为虚构人物。选择动画并添加关键帧即可编辑表情。截图保留当前视角，导出保留模型坐标。动画 GLB 使用逐帧形态键，约 30–59 MB。</p><p>左侧选择雕刻、骨骼、动画或物理。笔刷模式按住 Alt 拖动旋转。编辑自动保存在本机浏览器，按 Ctrl+Z 撤销。绑定 GLB 保留蒙皮和骨骼旋转轨道，动画 GLB 烘焙完整变形。</p><button class="accent" id="close">知道了</button></dialog>
 <dialog id="qr"><form method="dialog"><button class="outline" style="float:right">关闭</button></form><h2 id="qrTitle"></h2><img id="qrImage" alt="二维码"></dialog>
+<dialog id="studio" aria-label="拍照和录像">
+<div class="shootBar"><strong>拍照 / 录像</strong><button id="endShoot">关闭</button></div>
+<div id="liveBox">
+<div class="shootBar"><select id="shootSource" aria-label="画面来源"><option value="model">三维画面</option><option value="camera">设备相机</option></select><label><input type="checkbox" id="turntable">自动旋转</label><button id="flipCam" hidden>切换镜头</button></div>
+<video muted playsinline hidden id="cameraFeed"></video><canvas id="monitor"></canvas><p id="shootNote" role="status"></p>
+<div class="shootBar"><button id="snap" class="accent">保存照片</button><button id="toCloset" hidden>试穿当前品类</button><button id="record" class="outline">开始录像</button></div></div>
+<div id="result" hidden><video id="clip" controls playsinline></video><div class="shootBar"><button id="reshoot">重新拍摄</button><button id="saveVideo" class="accent">保存视频</button></div></div></dialog>
 <div id="toast" hidden></div>
 <script type="module" src="app.js"></script></body></html>
