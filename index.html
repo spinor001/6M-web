@@ -1,13 +1,14 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6M · 三维表情编辑器</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="ui.css"></head>
 <body>
 <header><img src="icon.svg" width="32"><b>6M</b><i class="sep"></i>
-<span class="persona">林夏 · 虚构人物</span><select hidden id="person"><option value="lin">林夏</option></select><select hidden id="source"><option value="photo">照片重建</option></select>
+<span class="persona">蒙娜丽莎</span><select hidden id="person"><option value="mona">蒙娜丽莎</option></select><select hidden id="source"><option value="photo">照片重建</option></select>
 <button id="support">打赏</button><button id="wechat">微信</button><a id="apk" download href="6M.apk">APK ↓</a>
 <div class="push"></div><button id="help" title="操作说明"><i data-i="CircleHelp"></i></button><button id="shoot" title="打开设备相机拍照或录像"><i data-i="Camera"></i>拍照</button><button id="shot" title="保存透明背景 PNG"><span>截图</span></button><button id="export" class="accent"><i data-i="Download"></i>导出<i data-i="ChevronDown"></i></button>
 <div id="menu" hidden><button id="obj">当前帧 · OBJ（毫米）</button><button id="glb">当前帧 · GLB</button><button id="skinExport">骨骼绑定 · GLB</button><button id="anim">表情动画 · GLB</button></div></header>
 <main>
 <section id="stage">
 <div id="viewport"></div>
+<div id="livePane" hidden><video muted playsinline id="liveFeed"></video><button id="stopDrive" aria-label="停止表情跟随">×</button></div>
 <div class="hud"><strong><em></em><span id="view">正视图</span></strong><div id="stats"></div></div>
 <nav id="toolbox" aria-label="工作模式">
 <button data-tool="view" class="active"><i data-i="MousePointer2"></i>查看</button>
@@ -27,9 +28,14 @@
 <aside><div id="editor" hidden>
 <div class="editbar"><strong id="toolName"></strong><div class="push"></div><button id="undo" title="撤销 Ctrl+Z"><i data-i="Undo2"></i></button><button id="redo" title="重做 Ctrl+Shift+Z"><i data-i="Redo2"></i></button></div>
 <div id="dressTools" hidden>
+<div id="identity">
+<div class="faceRow"><select aria-label="本机人物素材" id="myFaces"></select><button class="outline" id="eraseFace" hidden>删除</button></div>
+<input id="mediaFile" type="file" accept="image/*,video/*" hidden>
+<div class="faceRow"><button id="importFace" class="accent">导入图片 / 视频</button><button id="liveDrive" class="outline">实时表情</button><button id="videoDrive" class="outline" hidden>视频驱动</button></div>
+<p id="faceStatus" role="status"></p></div>
 <div class="pair"><button class="outline" id="wearFaceZoom">放大面部</button><button class="outline" id="wearFull">全身预览</button></div>
-<div class="lookGrid" id="showcase"><button id="tryLong">长直发</button><button id="tryWave">大波浪</button><button id="tryDress" aria-pressed="false">示例裙装</button></div>
-<p id="linCaption">林夏 · 虚构成年女性，照片重建示例</p>
+<div class="lookGrid" id="showcase"><button id="tryLong">长直发</button><button id="tryWave">大波浪</button><button id="classicDress" aria-pressed="false">古典裙</button><button id="tryDress" aria-pressed="false">缎面裙</button></div>
+<p id="linCaption">蒙娜丽莎 · 达·芬奇原画重建</p>
 <div class="pair"><strong>面部</strong><select id="faceType" aria-label="面部显示"><option value="real">真实长相</option><option value="model">三维模型</option></select></div>
 <div class="pair"><strong>发型</strong><select id="wearCut" aria-label="试衣发型"></select><input type="color" id="wearDye" title="发色"></div>
 <details id="wearLocks"><summary>调整发长和刘海</summary>
@@ -156,15 +162,18 @@
 </div><div class="push"></div><span id="frame"></span><button id="loop" title="循环播放" class="active"><i data-i="Repeat"></i></button><label class="file"><select id="speed" aria-label="速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select><i data-i="ChevronDown"></i></label></div>
 <div id="track"><div id="ticks"></div><canvas id="strip"></canvas><div id="pin"></div><input id="seek" type="range" aria-label="时间轴" min="0" max="10000" value="0"><div id="markers"></div></div>
 </footer></main>
-<dialog><h2>查看与编辑</h2><p>左键拖动旋转，右键拖动平移，滚轮或双指缩放。双击模型或按 R 复位。</p><p>空格播放或暂停，← → 逐帧查看，F 切换全屏。拖动底部时间轴可定位表情。</p><p>林夏为虚构人物。选择动画并添加关键帧即可编辑表情。截图保留当前视角，导出保留模型坐标。动画 GLB 使用逐帧形态键，约 30–59 MB。</p><p>左侧选择雕刻、骨骼、动画或物理。笔刷模式按住 Alt 拖动旋转。编辑自动保存在本机浏览器，按 Ctrl+Z 撤销。绑定 GLB 保留蒙皮和骨骼旋转轨道，动画 GLB 烘焙完整变形。</p><button class="accent" id="close">知道了</button></dialog>
+<dialog><h2>查看与编辑</h2><p>左键拖动旋转，右键拖动平移，滚轮或双指缩放。双击模型或按 R 复位。</p><p>空格播放或暂停，← → 逐帧查看，F 切换全屏。拖动底部时间轴可定位表情。</p><p>示例根据达·芬奇的《蒙娜丽莎》重建。选择动画并添加关键帧即可编辑表情。截图保留当前视角，导出保留模型坐标。动画 GLB 使用逐帧形态键，约 30–59 MB。</p><p>左侧选择雕刻、骨骼、动画或物理。笔刷模式按住 Alt 拖动旋转。编辑自动保存在本机浏览器，按 Ctrl+Z 撤销。绑定 GLB 保留蒙皮和骨骼旋转轨道，动画 GLB 烘焙完整变形。</p><button class="accent" id="close">知道了</button></dialog>
 <dialog id="qr"><form method="dialog"><button class="outline" style="float:right">关闭</button></form><h2 id="qrTitle"></h2><img id="qrImage" alt="二维码"></dialog>
+<dialog id="eraseDialog"><h2>删除当前素材？</h2><p>删除 6M 在本机保存的照片或视频、面部数据和对应编辑。相册原件与已下载文件会保留。</p><form method="dialog"><button>取消</button><button id="confirmErase" type="button" class="accent">确认删除</button></form></dialog>
 <dialog id="studio" aria-label="拍照和录像">
 <div class="shootBar"><strong>拍照 / 录像</strong><button id="endShoot">关闭</button></div>
 <div id="liveBox">
 <div class="shootBar"><select id="shootSource" aria-label="画面来源"><option value="camera">设备相机</option><option value="model">三维画面</option></select><label><input type="checkbox" id="turntable">自动旋转</label><button id="flipCam" hidden>切换镜头</button><button id="retryCam" hidden>重新开启</button></div>
 <select id="camList" aria-label="选择摄像头" hidden></select>
 <video muted playsinline hidden id="cameraFeed"></video><canvas id="monitor"></canvas><p id="shootNote" role="status"></p>
-<div class="shootBar"><button id="snap" class="accent">拍照保存</button><button id="toCloset" hidden>试穿当前品类</button><button id="record" class="outline">开始录像</button></div></div>
-<div id="result" hidden><video id="clip" controls playsinline></video><div class="shootBar"><button id="reshoot">重新拍摄</button><button id="saveVideo" class="accent">保存视频</button></div></div></dialog>
+<div id="cameraActions"><p>请正对镜头。拍照重建会在本机保存人脸，可在试衣中删除。</p>
+<div class="shootBar"><button class="accent" id="reconstruct">拍照重建</button><button id="followCam">实时驱动</button></div></div>
+<div class="shootBar"><button id="snap" class="outline">仅保存照片</button><button id="toCloset" hidden>试穿当前品类</button><button id="record" class="outline">开始录像</button></div></div>
+<div id="result" hidden><video id="clip" controls playsinline></video><div class="shootBar"><button id="reshoot">重新拍摄</button><button id="buildVideo">视频重建</button><button id="saveVideo" class="accent">保存视频</button></div></div></dialog>
 <div id="toast" hidden></div>
 <script type="module" src="app.js"></script></body></html>

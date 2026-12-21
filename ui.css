@@ -107,3 +107,17 @@
 #camList{width:100%;margin:0 0 8px}#shoot{color:var(--mint)}
 @media(max-width:950px){#shot{display:none}}
 @media(max-width:420px){#shoot svg{display:none}}
+#identity{padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid var(--edge)}
+.faceRow{display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.faceRow button,.faceRow select{flex:1 1 auto;min-width:0;max-width:100%;font-size:13px;padding:0 7px}
+.faceRow #eraseFace{flex:none;color:#ffaba4}
+#faceStatus:empty{display:none}#faceStatus{color:var(--mint);margin:6px 0}
+#livePane{position:absolute;z-index:4;right:12px;top:78px;width:clamp(84px,14vw,150px);background:#162227;border-radius:10px;overflow:hidden;border:1px solid var(--mint)}
+#liveFeed{display:block;width:100%;max-height:20dvh;object-fit:contain}#liveFeed.selfie{transform:scaleX(-1)}
+#stopDrive{position:absolute;right:2px;top:2px;background:#13212cbd;font-size:20px;width:30px;height:30px}
+#cameraActions p{margin:6px 0;font-size:13px;line-height:1.45}
+#cameraActions button{flex:1}
+#studio #monitor{height:clamp(115px,42dvh,500px)}
+@media(max-width:740px){#livePane{right:4px;top:55px;width:76px}#liveFeed{max-height:14dvh}}
+body.renaissance.trying #stage:not(.plain){background:radial-gradient(ellipse at 47% 34%,#958557 0%,#675f40 23%,#414737 49%,#222b28 78%,#131d1f 100%)}
+#classicDress[aria-pressed=true]{background:#54422b;color:#ffe3a5}#showcase button{white-space:nowrap;font-size:13px;padding:4px 3px}
