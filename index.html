@@ -3,7 +3,7 @@
 <header><img src="icon.svg" width="32"><b>6M</b><i class="sep"></i>
 <span class="persona">林夏 · 虚构人物</span><select hidden id="person"><option value="lin">林夏</option></select><select hidden id="source"><option value="photo">照片重建</option></select>
 <button id="support">打赏</button><button id="wechat">微信</button><a id="apk" download href="6M.apk">APK ↓</a>
-<div class="push"></div><button id="help" title="操作说明"><i data-i="CircleHelp"></i></button><button id="shoot">拍摄</button><button id="shot" title="保存透明背景 PNG"><i data-i="Camera"></i><span>截图</span></button><button id="export" class="accent"><i data-i="Download"></i>导出<i data-i="ChevronDown"></i></button>
+<div class="push"></div><button id="help" title="操作说明"><i data-i="CircleHelp"></i></button><button id="shoot" title="打开设备相机拍照或录像"><i data-i="Camera"></i>拍照</button><button id="shot" title="保存透明背景 PNG"><span>截图</span></button><button id="export" class="accent"><i data-i="Download"></i>导出<i data-i="ChevronDown"></i></button>
 <div id="menu" hidden><button id="obj">当前帧 · OBJ（毫米）</button><button id="glb">当前帧 · GLB</button><button id="skinExport">骨骼绑定 · GLB</button><button id="anim">表情动画 · GLB</button></div></header>
 <main>
 <section id="stage">
@@ -161,9 +161,10 @@
 <dialog id="studio" aria-label="拍照和录像">
 <div class="shootBar"><strong>拍照 / 录像</strong><button id="endShoot">关闭</button></div>
 <div id="liveBox">
-<div class="shootBar"><select id="shootSource" aria-label="画面来源"><option value="model">三维画面</option><option value="camera">设备相机</option></select><label><input type="checkbox" id="turntable">自动旋转</label><button id="flipCam" hidden>切换镜头</button></div>
+<div class="shootBar"><select id="shootSource" aria-label="画面来源"><option value="camera">设备相机</option><option value="model">三维画面</option></select><label><input type="checkbox" id="turntable">自动旋转</label><button id="flipCam" hidden>切换镜头</button><button id="retryCam" hidden>重新开启</button></div>
+<select id="camList" aria-label="选择摄像头" hidden></select>
 <video muted playsinline hidden id="cameraFeed"></video><canvas id="monitor"></canvas><p id="shootNote" role="status"></p>
-<div class="shootBar"><button id="snap" class="accent">保存照片</button><button id="toCloset" hidden>试穿当前品类</button><button id="record" class="outline">开始录像</button></div></div>
+<div class="shootBar"><button id="snap" class="accent">拍照保存</button><button id="toCloset" hidden>试穿当前品类</button><button id="record" class="outline">开始录像</button></div></div>
 <div id="result" hidden><video id="clip" controls playsinline></video><div class="shootBar"><button id="reshoot">重新拍摄</button><button id="saveVideo" class="accent">保存视频</button></div></div></dialog>
 <div id="toast" hidden></div>
 <script type="module" src="app.js"></script></body></html>

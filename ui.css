@@ -104,3 +104,6 @@
 #studio #monitor,#studio #clip{display:block;width:100%;height:clamp(140px,52dvh,540px);object-fit:contain;background:#111820;border-radius:10px}
 #studio button.live{background:#db5555;color:white}#studio #shootNote{font-size:14px;line-height:1.5}
 @media(max-width:400px){header #shot{display:none}#studio{padding:10px}#studio button{font-size:13px;padding:6px}}
+#camList{width:100%;margin:0 0 8px}#shoot{color:var(--mint)}
+@media(max-width:950px){#shot{display:none}}
+@media(max-width:420px){#shoot svg{display:none}}
