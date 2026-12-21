@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6M · 三维表情编辑器</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="ui.css"></head>
+<body>
+<header><img src="icon.svg" width="32"><b>6M</b><i class="sep"></i>
+<span class="persona">林夏 · 虚构人物</span><select hidden id="person"><option value="lin">林夏</option></select><select hidden id="source"><option value="photo">照片重建</option></select>
+<button id="support">打赏</button><button id="wechat">微信</button><a id="apk" download href="6M.apk">APK ↓</a>
+<div class="push"></div><button id="help" title="操作说明"><i data-i="CircleHelp"></i></button><button id="shot" title="保存透明背景 PNG"><i data-i="Camera"></i><span>截图</span></button><button id="export" class="accent"><i data-i="Download"></i>导出<i data-i="ChevronDown"></i></button>
+<div id="menu" hidden><button id="obj">当前帧 · OBJ（毫米）</button><button id="glb">当前帧 · GLB</button><button id="skinExport">骨骼绑定 · GLB</button><button id="anim">表情动画 · GLB</button></div></header>
+<main>
+<section id="stage">
+<div id="viewport"></div>
+<div class="hud"><strong><em></em><span id="view">正视图</span></strong><div id="stats"></div></div>
+<nav id="toolbox" aria-label="工作模式">
+<button data-tool="view" class="active"><i data-i="MousePointer2"></i>查看</button>
+<button data-tool="look"><i data-i="Sparkles"></i>造型</button>
+<button data-tool="wear"><i data-i="Shirt"></i>试衣</button>
+<button data-tool="sculpt"><i data-i="Brush"></i>雕刻</button>
+<button data-tool="rig"><i data-i="Bone"></i>骨骼</button>
+<button data-tool="keys"><i data-i="Diamond"></i>动画</button>
+<button data-tool="physics"><i data-i="Waves"></i>物理</button>
+<button data-tool="sheep"><i data-i="PawPrint"></i>小羊</button>
+</nav><div id="ring" hidden></div>
+<div id="cube"><canvas width="176" height="176"></canvas></div>
+<div class="tools"><button id="plus" title="放大"><i data-i="ZoomIn"></i></button><button id="minus" title="缩小"><i data-i="ZoomOut"></i></button><i class="sep"></i><button id="reset" title="复位视角 (R)"><i data-i="Scan"></i></button><button id="full" title="全屏 (F)"><i data-i="Maximize"></i></button></div>
+<div id="hint"><i data-i="Mouse"></i>拖动旋转　·　滚轮缩放　·　右键平移</div>
+<div id="loading">正在读取本地网格…</div>
+</section>
+<aside><div id="editor" hidden>
+<div class="editbar"><strong id="toolName"></strong><div class="push"></div><button id="undo" title="撤销 Ctrl+Z"><i data-i="Undo2"></i></button><button id="redo" title="重做 Ctrl+Shift+Z"><i data-i="Redo2"></i></button></div>
+<div id="dressTools" hidden>
+<div class="pair"><button class="outline" id="wearFaceZoom">放大面部</button><button class="outline" id="wearFull">全身预览</button></div>
+<div class="lookGrid" id="showcase"><button id="tryLong">长直发</button><button id="tryWave">大波浪</button><button id="tryDress" aria-pressed="false">示例裙装</button></div>
+<p id="linCaption">林夏 · 虚构成年女性，照片重建示例</p>
+<div class="pair"><strong>面部</strong><select id="faceType" aria-label="面部显示"><option value="real">真实长相</option><option value="model">三维模型</option></select></div>
+<div class="pair"><strong>发型</strong><select id="wearCut" aria-label="试衣发型"></select><input type="color" id="wearDye" title="发色"></div>
+<details id="wearLocks"><summary>调整发长和刘海</summary>
+<label>发长<output></output><input type="range" id="wearLength" min="0" max="100" value="50"></label>
+<label>空气刘海<output></output><input type="range" id="wearBangs" min="0" max="100" value="35"></label></details>
+<label>体宽<output id="widthText">100%</output><input id="buildWidth" type="range" min="75" max="135" value="100"></label>
+<div class="pair"><strong>我的衣橱</strong><div class="push"></div>打底色<input type="color" id="shirtColor" value="#395b66" aria-label="打底色"></div>
+<div class="lookGrid" id="slots"></div>
+<input type="file" hidden id="garment" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp">
+<button id="pick" class="accent wide">上传上衣图片</button>
+<p id="dressNote" hidden>连衣裙已覆盖上衣和下装，移除裙装即可查看。</p>
+<div id="adjust" hidden>
+<details id="refine"><summary>修整抠图</summary>
+<p>在棋盘上涂抹。调整去底强度会重新抠图，调到 0 保留原图。</p>
+<canvas id="maskPad"></canvas>
+<div class="pair"><select id="maskMode" aria-label="修边工具"><option value="erase">擦除</option><option value="restore">恢复</option></select><button id="undoMask">撤回笔画</button></div>
+<label>笔刷大小<input type="range" id="brushSize" min="1" max="32" value="9"></label>
+<label>去底强度<output></output><input id="threshold" data-unit="" type="range" min="0" max="135"></label></details>
+<label id="pairLabel"><input type="checkbox" id="pair">图片已包含一双鞋</label>
+<label>宽度<output></output><input id="wide" data-unit="%" type="range" min="30" max="200"></label>
+<label>高度<output></output><input id="tall" data-unit="%" type="range" min="30" max="180"></label>
+<label>左右<output></output><input id="offsetX" data-unit=" mm" type="range" min="-260" max="260"></label>
+<label>上下<output></output><input id="offsetY" data-unit=" mm" type="range" min="-420" max="420"></label>
+<label>旋转<output></output><input id="twist" data-unit="°" type="range" min="-180" max="180"></label>
+<label><input type="checkbox" id="flip">左右翻转</label>
+<div class="pair"><button id="resetFit">自动适配</button><button id="removeItem">移除单品</button></div></div>
+<p>上传或拖入单件正面商品图。纯色背景或透明 PNG 最合适。单鞋会自动镜像配对。</p>
+<p>衣橱只保存在当前浏览器。导出试衣 GLB 会包含所用图片。</p><button id="clearCloset" class="outline wide">清空本机衣橱</button></div>
+<div id="sheepTools" hidden>
+<h3>福气小羊 · 表情映射</h3>
+<div class="lookGrid"><button data-lamb="cute">歪头</button><button data-lamb="laugh">眯眼笑</button><button data-lamb="listen">竖耳</button></div>
+<label>歪头<output></output><input id="tilt" type="range" min="-25" max="25" data-unit="°"></label>
+<label>耳朵张角<output></output><input id="ear" type="range" min="-10" max="78" data-unit="°"></label>
+<label>耳朵随动<output></output><input id="swing" type="range" min="0" max="160" data-unit="%"></label>
+<label>闭眼<output></output><input id="lambBlink" type="range" min="0" max="100" data-unit="%"></label>
+<label>微笑<output></output><input id="grin" type="range" min="0" max="100" data-unit="%"></label>
+<div class="pair"><button id="lambReset">恢复默认</button><button id="lambPlay" class="accent">播放表情</button></div>
+</div>
+<div id="lookTools"  hidden>
+<div id="rating"><div>颜值评分 · 娱乐 <strong id="ratingValue"></strong></div>
+<div id="metrics"></div>
+<details><summary>评分偏好与算法</summary><p>当前帧左右面部到鼻尖的距离越接近，均衡分越高，占 55%。下颌宽与颧宽之比越接近个人偏好，轮廓分越高，占 45%。表情也会影响结果。仅供造型游戏。</p>
+<label>偏好宽度比<output></output><input id="target" type="range" min="65" max="110" data-unit="%"></label></details></div>
+<div class="lookGrid"><button data-preset="slim">变瘦</button><button data-preset="full">变胖</button><button data-preset="pretty">一键美化</button><button data-preset="young">年轻</button><button data-preset="old">变老</button><button id="shuffleLook">随机造型</button></div>
+<label>瘦脸 ↔ 丰盈<output></output><input type="range" id="width" min="-100" max="100" data-unit="%"></label>
+<label>提拉美化<output></output><input type="range" id="beauty" min="0" max="100" data-unit="%"></label>
+<label>年轻 ↔ 成熟<output></output><input type="range" id="age" min="-100" max="100" data-unit="%"></label>
+<div class="pair"><button id="repair" class="accent">一键补发</button><select id="cut" aria-label="发型"><option value="none">原始头模</option><option value="crop">短寸</option><option value="part">侧分</option><option value="fringe">刘海</option><option value="back">背头</option><option value="bob">波波头</option><option value="wave">齐肩卷发</option><option value="long">长直发</option><option value="pony">高马尾</option></select></div>
+<div id="hairOptions">
+<div class="pair" id="dyes"><input type="color" id="dye" aria-label="自选发色"></div>
+<label id="bangsRow">空气刘海<output></output><input type="range" id="bangs" min="0" max="100" data-unit="%"></label>
+<label id="lengthRow">发长<output></output><input type="range" id="hairLength" min="0" max="100" data-unit="%"></label>
+<label>蓬松度<output></output><input type="range" id="volume" min="0" max="100" data-unit="%"></label>
+<label>发际线下移<output></output><input type="range" id="line" min="-12" max="16" data-unit=" mm"></label>
+</div>
+<div class="pair"><button id="compareLook">按住对比</button><button id="resetLook">重置造型</button></div></div>
+<div id="brushTools">
+<div id="brushType" class="group"><button data-brush="raise" class="active">凸起</button><button data-brush="dent">凹陷</button><button data-brush="smooth">平滑</button><button data-brush="grab">拖拽</button></div>
+<label>笔刷半径<output></output><input id="radius" type="range" min="3" max="65" value="22" data-unit=" mm"></label>
+<label>笔刷力度<output></output><input id="pressure" type="range" min="1" max="100" value="45" data-unit="%"></label>
+<label id="symLabel"><input type="checkbox" id="sym">左右对称</label>
+<button id="clearSculpt" class="outline">清除雕刻</button>
+</div>
+<div id="rigTools">
+<button class="accent wide" id="bind">自动绑定 5 根骨骼</button>
+<div id="bound">
+<div class="group" id="boneMode"><button class="active" id="poseMode">姿态</button><button id="weightMode">权重绘制</button></div>
+<label>骨骼<select id="joint"><option value="1">头部</option><option value="0">颈部</option><option value="4">下颌</option><option value="2">左眼</option><option value="3">右眼</option></select></label>
+<div id="rotations">
+<label>俯仰 X<output></output><input id="pitch" type="range" min="-45" max="45" value="0" data-unit="°"></label>
+<label>转向 Y<output></output><input id="yaw" type="range" min="-65" max="65" value="0" data-unit="°"></label>
+<label>侧倾 Z<output></output><input id="roll" type="range" min="-45" max="45" value="0" data-unit="°"></label>
+<label id="mixLabel">表情幅度<output></output><input id="mix" type="range" min="0" max="150" value="100" data-unit="%"></label>
+<details id="expressions"><summary>局部表情</summary>
+<label>闭眼<output></output><input id="blink" type="range" min="0" max="100" data-unit="%"></label>
+<label>微笑<output></output><input id="smile" type="range" min="0" max="100" data-unit="%"></label>
+<label>抬眉<output></output><input id="brows" type="range" min="0" max="100" data-unit="%"></label>
+<label>噘嘴<output></output><input id="pucker" type="range" min="0" max="100" data-unit="%"></label>
+</details>
+<div class="pair"><button id="zero" class="outline">姿态归零</button><button id="showBones" class="outline active">显示骨架</button></div>
+</div>
+<div id="weightInfo" hidden><div class="legend"></div><div class="legendText"><span>0%</span><span>骨骼影响</span><span>100%</span></div><button class="outline" id="resetWeight">恢复初始权重</button></div>
+</div>
+</div>
+<div id="keyTools">
+<div class="pair"><button class="accent" id="keyAdd">添加关键帧</button><button id="keyDel" class="outline">删除</button></div>
+<label>插值方式<select id="curve"><option value="linear">线性</option><option value="smooth">缓入缓出</option><option value="step">保持</option></select></label>
+<div class="pair"><button id="keyPrev" class="outline">上一关键帧</button><button id="keyNext" class="outline">下一关键帧</button></div>
+<label>移至帧<input id="keyFrame" type="number" min="1" value="1"><button id="keyMove" class="outline">移动</button></label>
+<div id="keyList"></div>
+</div>
+<div id="physicsTools">
+<div class="group" id="simMode"><button data-sim="off">关闭</button><button data-sim="spring">面颊弹性</button><button data-sim="drop">自由落体</button></div>
+<div id="spring">
+<label>振动频率<output></output><input id="frequency" type="range" min="1" max="8" step=".5" data-unit=" Hz"></label>
+<label>阻尼比<output></output><input id="damping" type="range" min="1" max="95" data-unit="%"></label>
+<label>冲击幅度<output></output><input id="kick" type="range" min="1" max="25" data-unit=" mm"></label>
+<div class="pair"><button id="impulse" class="accent">施加冲击</button><button id="clearHits" class="outline">清空冲击</button></div>
+</div>
+<div id="drop">
+<label>下落高度<output></output><input id="height" type="range" min="10" max="160" data-unit=" mm"></label>
+<label>重力加速度<output></output><input id="gravity" type="range" min=".5" max="20" step=".1" data-unit=" m/s²"></label>
+<label>恢复系数<output></output><input id="bounce" type="range" min="0" max="90" data-unit="%"></label>
+</div>
+<button id="simPlay" class="accent wide">从头模拟</button>
+</div>
+<p id="guide"></p>
+<div class="saveRow"><span id="saved">未修改</span><div class="push"></div><button id="clearEdit" title="重置当前用户的当前模型，可撤销"><i data-i="RotateCcw"></i>重置编辑</button></div>
+</div>
+
+<section><h3><i data-i="ScanFace"></i>原始画面<span class="push"></span><small id="badge">同步</small></h3>
+<div class="ref"><canvas id="ref" width="300" height="410"></canvas></div></section>
+<section><h3><i data-i="Orbit"></i>视角</h3><div class="group" id="angles"><button data-angle="0" class="active">正面</button><button data-angle="-90">左侧</button><button data-angle="90">右侧</button><button data-angle="180">背面</button></div></section>
+<section><h3><i data-i="SlidersHorizontal"></i>显示设置</h3>
+<div class="group" id="modes"><button class="active" data-mode="solid"><i data-i="Circle"></i>实体</button><button data-mode="wire"><i data-i="Hexagon"></i>线框</button><button data-mode="normal"><i data-i="Rainbow"></i>法线</button></div>
+<div class="line">材质颜色<div class="push"></div><div id="colors"></div></div>
+<div class="line">灯光强度<output id="value">100%</output></div><input id="light" aria-label="灯光强度" type="range" min="25" max="175" value="100">
+<div class="line">背景网格<button id="grid" class="toggle active" role="switch" aria-checked="true" aria-label="背景网格"></button></div>
+</section>
+</aside>
+<footer>
+<div class="bar"><div id="time">00:00.00 <span>/ 00:13.41</span></div><div class="playback">
+<button id="prev" title="上一帧 (←)"><i data-i="StepBack"></i></button><button id="play" title="播放 / 暂停 (空格)"><i data-i="Play"></i></button><button id="next" title="下一帧 (→)"><i data-i="StepForward"></i></button>
+</div><div class="push"></div><span id="frame"></span><button id="loop" title="循环播放" class="active"><i data-i="Repeat"></i></button><label class="file"><select id="speed" aria-label="速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select><i data-i="ChevronDown"></i></label></div>
+<div id="track"><div id="ticks"></div><canvas id="strip"></canvas><div id="pin"></div><input id="seek" type="range" aria-label="时间轴" min="0" max="10000" value="0"><div id="markers"></div></div>
+</footer></main>
+<dialog><h2>查看与编辑</h2><p>左键拖动旋转，右键拖动平移，滚轮或双指缩放。双击模型或按 R 复位。</p><p>空格播放或暂停，← → 逐帧查看，F 切换全屏。拖动底部时间轴可定位表情。</p><p>林夏为虚构人物。选择动画并添加关键帧即可编辑表情。截图保留当前视角，导出保留模型坐标。动画 GLB 使用逐帧形态键，约 30–59 MB。</p><p>左侧选择雕刻、骨骼、动画或物理。笔刷模式按住 Alt 拖动旋转。编辑自动保存在本机浏览器，按 Ctrl+Z 撤销。绑定 GLB 保留蒙皮和骨骼旋转轨道，动画 GLB 烘焙完整变形。</p><button class="accent" id="close">知道了</button></dialog>
+<dialog id="qr"><form method="dialog"><button class="outline" style="float:right">关闭</button></form><h2 id="qrTitle"></h2><img id="qrImage" alt="二维码"></dialog>
+<div id="toast" hidden></div>
+<script type="module" src="app.js"></script></body></html>
